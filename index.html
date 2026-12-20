@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Безпека веб-ресурсів: HTTPS, SSL/TLS, захист даних</title>
+<meta name="claude:search" content="Інтерактивний урок інформатики для 11 класу про безпеку вебсайтів: різниця між HTTP і HTTPS, SSL/TLS-сертифікати, тріада безпеки та загрози (MitM, фішинг, XSS, SQL-ін’єкція). Є теорія з демонстрацією адресного рядка, тренажер на 4 бали, тест із 10 завдань на 8 балів і підсумкова оцінка за 12-бальною шкалою.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{--bg:#EEF2F5;--surf:#FFFFFF;--ink:#12283A;--mute:#53667A;--line:#C9D5DF;--brand:#0E4A7B;--ok:#16794A;--okbg:#DCF1E5;--bad:#B3261E;--badbg:#F8DEDB;--warn:#8A5A00;--warnbg:#FBEBC4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B26;--surf:#172836;--ink:#E6EEF4;--mute:#9FB1C0;--line:#2B4155;--brand:#6DB4EC;--ok:#5FD39A;--okbg:#14392A;--bad:#FF8A80;--badbg:#43211F;--warn:#F2C25C;--warnbg:#3F3110;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1B26;--surf:#172836;--ink:#E6EEF4;--mute:#9FB1C0;--line:#2B4155;--brand:#6DB4EC;--ok:#5FD39A;--okbg:#14392A;--bad:#FF8A80;--badbg:#43211F;--warn:#F2C25C;--warnbg:#3F3110;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Onest,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,.big{font-family:Unbounded,Onest,system-ui,sans-serif}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.15;margin:8px 0;font-weight:700}
+h2{font-size:19px;line-height:1.3;margin:34px 0 12px;font-weight:500}
+h3{font-size:16px;margin:0}
+.sub{color:var(--mute);margin:0 0 16px;max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;gap:6px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{font:inherit;font-weight:500;white-space:nowrap;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:var(--surf)}
+nav small{opacity:.8;margin-left:6px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+.hero{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}
+.bar{display:flex;align-items:center;gap:10px;border:2px solid var(--warn);background:var(--warnbg);border-radius:999px;padding:8px 16px;transition:border-color .25s,background .25s;flex-wrap:wrap}
+.bar.sec{border-color:var(--ok);background:var(--okbg)}
+.url{flex:1;min-width:180px;overflow-wrap:anywhere}.url b{color:var(--warn)}.bar.sec .url b{color:var(--ok)}
+.st{font-weight:700;font-size:14px}
+.sniff{margin:14px 0 4px;font-size:14px;color:var(--mute)}
+.sniff code{display:block;margin-top:6px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:6px;overflow-wrap:anywhere;font:14px/1.45 ui-monospace,Consolas,monospace}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.card p{margin:6px 0 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--surf)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--bg)}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+details{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0}
+code.i{font:14px ui-monospace,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.q{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.qh{display:flex;justify-content:space-between;gap:10px}.pt{color:var(--mute);font-size:14px}
+.qt{margin:6px 0 10px;font-weight:500}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-top:5px}
+.opt.ok,.mrow.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad,.mrow.bad{background:var(--badbg);border-color:var(--bad)}
+.mrow{display:grid;grid-template-columns:1fr minmax(190px,44%);gap:8px;align-items:center;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.corr{grid-column:1/-1;font-size:14px;color:var(--mute)}
+@media (max-width:600px){.mrow{grid-template-columns:1fr}}
+select,.txt{font:inherit;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--surf);color:var(--ink);width:100%;min-height:42px}
+.ord{list-style:none;padding:0;margin:8px 0}
+.ord li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--bg)}
+.mv{display:flex;gap:4px}.mv button{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:6px;min-width:40px;min-height:40px;cursor:pointer}
+.btn{font:inherit;font-weight:700;background:var(--brand);color:var(--surf);border:0;border-radius:8px;padding:10px 18px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--surf);color:var(--brand);border:1px solid var(--brand)}
+.act{margin-top:12px}
+.fb:not(:empty){margin-top:10px;padding:10px 12px;border-radius:8px}
+.fb.ok{background:var(--okbg)}.fb.part,.fb.warn{background:var(--warnbg)}.fb.bad{background:var(--badbg)}
+.grade{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin:10px 0 20px}
+.big{font-size:84px;line-height:1;font-weight:700;color:var(--brand)}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}.meter i{display:block;height:100%;background:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0 16px}
+.chips li{border:1px solid var(--line);background:var(--surf);border-radius:6px;padding:3px 9px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Безпека веб-ресурсів</h1>
+<p class="sub">Протокол HTTPS, сертифікати SSL і захист даних. Інтерактивний урок для 11 класу: теорія, тренажер (4 бали), тест (8 балів) та оцінка.</p>
+
+<nav role="tablist" aria-label="Розділи">
+<button role="tab" data-tab="th" aria-selected="true">Теорія</button>
+<button role="tab" data-tab="tr" aria-selected="false">Тренажер<small id="bt">0/4</small></button>
+<button role="tab" data-tab="ts" aria-selected="false">Тест<small id="bq">0/8</small></button>
+<button role="tab" data-tab="gr" aria-selected="false">Оцінка</button>
+</nav>
+
+<section id="th" role="tabpanel">
+<div class="hero">
+<div class="bar" id="bar"><span id="lk" aria-hidden="true">⚠️</span><span class="url"><b id="sch">http://</b>my-school.example/login</span><span class="st" id="st">Не захищено</span></div>
+<div class="sniff">Що бачить зловмисник у публічному Wi‑Fi, коли ви входите на сайт:<code id="sn">login=olena&amp;password=qwerty123</code></div>
+<p style="margin:12px 0 0"><button class="btn" id="tg" type="button">Увімкнути HTTPS</button></p>
+</div>
+
+<h2>1. Протокол HTTP проти HTTPS: навіщо потрібна літера «S»?</h2>
+<div class="card"><p><b>HTTP</b> (HyperText Transfer Protocol) — стандартний протокол передачі гіпертексту між браузером (клієнтом) і вебсервером. Дані передаються у відкритому вигляді.</p>
+<p><b>HTTPS</b> (HyperText Transfer Protocol Secure) — розширення HTTP, яке забезпечує захищене з’єднання завдяки шифруванню даних за допомогою криптографічних протоколів SSL / TLS.</p></div>
+<div class="tw"><table>
+<tr><th>Критерій</th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Захист даних</td><td>Відсутній (відкритий текст)</td><td>Високий (шифрування трафіку)</td></tr>
+<tr><td>Порт за замовчуванням</td><td>80</td><td>443</td></tr>
+<tr><td>Позначка у браузері</td><td>Попередження «Не захищено» (Not Secure)</td><td>Іконка замочка / налаштувань з’єднання</td></tr>
+<tr><td>Вплив на SEO</td><td>Пошукові системи знижують рейтинг сайту</td><td>Пріоритет у видачі Google</td></tr>
+<tr><td>Призначення</td><td>Статичні сайти без збору даних (застаріло)</td><td>Усі сучасні сайти, особливо банки, магазини, соцмережі</td></tr>
+</table></div>
+
+<h2>2. SSL / TLS-сертифікат і як він працює</h2>
+<div class="card"><p><b>SSL</b> (Secure Sockets Layer) та його сучасний наступник <b>TLS</b> (Transport Layer Security) — криптографічні протоколи, які створюють зашифрований «тунель» між браузером і сервером. За традицією сертифікати досі часто називають SSL-сертифікатами.</p>
+<p><b>SSL-сертифікат</b> — «цифровий паспорт» сайту: підтверджує його справжність (ви зайшли на сайт свого банку, а не на підробку) і містить ключі для шифрування.</p></div>
+<h3 style="margin:14px 0 6px">Типи сертифікатів за рівнем перевірки</h3>
+<div class="card"><p><b>DV</b> (Domain Validation) — перевіряється лише володіння доменом. Найпростіший, можна отримати безкоштовно (Let’s Encrypt або автоматично на GitHub Pages).</p></div>
+<div class="card"><p><b>OV</b> (Organization Validation) — перевіряється не лише домен, а й реальне існування компанії чи організації.</p></div>
+<div class="card"><p><b>EV</b> (Extended Validation) — максимальна перевірка юридичної особи. Використовують банки, великі корпорації, державні портали.</p></div>
+<h3 style="margin:14px 0 6px">Спрощена схема TLS Handshake</h3>
+<ol class="steps">
+<li>Браузер звертається до сайту за <code class="i">https://</code> і просить представитися.</li>
+<li>Сервер надсилає свій SSL-сертифікат із публічним ключем.</li>
+<li>Браузер перевіряє, чи виданий сертифікат довіреним Центром сертифікації (CA) і чи не закінчився його термін дії.</li>
+<li>Браузер і сервер домовляються про спільний секретний ключ шифрування.</li>
+<li>Увесь подальший обмін даними (паролі, фото, повідомлення) передається зашифрованим.</li>
+</ol>
+
+<h2>3. Три опори захисту даних (тріада безпеки)</h2>
+<div class="tri">
+<div class="card"><h3>Конфіденційність</h3><p>Дані бачать лише ті, кому вони призначені. Досягається шифруванням.</p></div>
+<div class="card"><h3>Цілісність</h3><p>Дані не можна непомітно змінити або підмінити під час передачі мережею.</p></div>
+<div class="card"><h3>Автентичність</h3><p>Впевненість, що сервер справжній, а не фішинговий двійник.</p></div>
+</div>
+
+<h2>4. Поширені веб-загрози та захист</h2>
+<details><summary>Man-in-the-Middle (MitM, «людина посередині»)</summary><p>Перехоплення трафіку між користувачем і сервером, наприклад у публічному Wi‑Fi. <b>Захист:</b> HTTPS.</p></details>
+<details><summary>Фішинг (Phishing)</summary><p>Підроблений сайт, схожий на справжній (наприклад, <code class="i">privatbank.ua.login-secure.ru</code> замість <code class="i">privatbank.ua</code>), щоб виманити логін і пароль. <b>Захист:</b> уважна перевірка домену та сертифіката.</p></details>
+<details><summary>XSS (Cross-Site Scripting)</summary><p>Впровадження шкідливого JavaScript-коду через форми введення або коментарі на сайті. <b>Захист:</b> серверна перевірка та екранування символів <code class="i">&lt;</code> і <code class="i">&gt;</code>.</p></details>
+<details><summary>SQL-ін’єкція</summary><p>Спроба зламати базу даних через введення SQL-команд у поля форми, наприклад <code class="i">' OR '1'='1</code>. <b>Захист:</b> валідація на сервері та параметризовані запити.</p></details>
+<p style="margin-top:24px"><button class="btn" data-tab="tr" type="button">Перейти до тренажера</button></p>
+</section>
+
+<section id="tr" role="tabpanel" hidden>
+<h2>Тренажер</h2>
+<p class="sub">4 завдання по 1 балу. Кожне завдання перевіряється один раз: після перевірки ви побачите правильну відповідь.</p>
+<div id="tr-list"></div>
+<p><button class="btn" data-tab="ts" type="button">Перейти до тесту</button></p>
+</section>
+
+<section id="ts" role="tabpanel" hidden>
+<h2>Тест</h2>
+<p class="sub">10 завдань різних типів, разом 8 балів. Чотири прості завдання — по 0,5 бала, шість складніших — по 1 балу.</p>
+<div id="ts-list"></div>
+<p><button class="btn" data-tab="gr" type="button">Дізнатися оцінку</button></p>
+</section>
+
+<section id="gr" role="tabpanel" hidden>
+<h2>Оцінка</h2>
+<div id="gr-body"></div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
+const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+
+/* Тренажер: 4 завдання по 1 балу */
+const T=[
+{t:'match',p:1,q:`Для кожної адреси оберіть, чи можна їй довіряти.`,
+ l:[`http://my-shop.example/login`,`https://privatbank.ua`,`https://privatbank.ua.verify-card.net`,`https://pr1vatbank.ua`,`https://github.com`],
+ r:[`Безпечно`,`Небезпечно: відкритий канал (HTTP)`,`Небезпечно: підроблений домен`],a:[1,0,2,2,0],
+ e:`Справжній домен — це частина перед першою «/» без піддоменів: у третій адресі це verify-card.net, а в четвертій літеру i підмінено цифрою 1 (pr1vatbank).`},
+{t:'multi',p:1,q:`Які з цих доменів можуть бути фішинговими? Оберіть усі.`,
+ o:[`privatbank.ua`,`privatbank-login.com`,`ukr.net`,`mail.google.com.verify-account.xyz`,`paypa1.com`,`github.com`],a:[1,3,4],
+ e:`У четвертому домені справжня адреса — verify-account.xyz, а в п’ятому цифра 1 замінює літеру l.`},
+{t:'match',p:1,q:`Браузер показав дані сертифіката. Яке рішення правильне?`,
+ l:[`Сертифікат чинний, виданий довіреним ЦС для вашого домену`,`Термін дії закінчився вчора`,`Сертифікат виписано на shop.com, а ви відкрили bank.ua`,`Сертифікат створив сам власник сайту, ЦС невідомий`],
+ r:[`Зупинитися: домен не збігається`,`Продовжувати: сертифікат чинний`,`Зупинитися: видавець не довірений`,`Зупинитися: сертифікат прострочений`],a:[1,3,0,2],
+ e:`Браузер перевіряє три речі: довіреного видавця (CA), термін дії та відповідність домену.`},
+{t:'order',p:1,q:`Розташуйте кроки TLS Handshake у правильному порядку (кнопками ▲ ▼).`,
+ o:[`Браузер звертається до сайту за https:// і просить представитися`,`Сервер надсилає сертифікат із публічним ключем`,`Браузер перевіряє довіреного ЦС і термін дії сертифіката`,`Браузер і сервер домовляються про спільний секретний ключ`,`Увесь подальший обмін даними передається зашифрованим`],perm:[3,0,4,1,2],
+ e:`Спочатку знайомство й перевірка сертифіката, потім спільний ключ, і лише тоді — шифрований обмін.`}
+];
+
+/* Тест: 10 завдань, разом 8 балів */
+const Q=[
+{t:'single',p:.5,q:`Який порт за замовчуванням використовує HTTPS?`,o:[`80`,`21`,`443`,`8080`],a:2,e:`HTTPS працює через порт 443, а HTTP — через 80.`},
+{t:'tf',p:.5,q:`Протокол HTTP шифрує дані між браузером і сервером.`,o:[`Правда`,`Неправда`],a:1,e:`HTTP передає дані відкритим текстом, шифрування забезпечує HTTPS.`},
+{t:'single',p:.5,q:`Який протокол є сучасним наступником SSL?`,o:[`TLS`,`FTP`,`SMTP`,`DNS`],a:0,e:`TLS (Transport Layer Security) прийшов на зміну SSL.`},
+{t:'text',p:.5,q:`Впишіть номер порту, який HTTP використовує за замовчуванням.`,a:[`80`],e:`Порт 80 — стандарт для незахищеного HTTP.`},
+{t:'multi',p:1,q:`Оберіть усі складники тріади безпеки даних.`,o:[`Конфіденційність`,`Швидкість`,`Цілісність`,`Автентичність`,`Популярність`],a:[0,2,3],e:`Тріада: конфіденційність, цілісність, автентичність.`},
+{t:'match',p:1,q:`Зіставте тип сертифіката з його перевіркою.`,l:[`DV (Domain Validation)`,`OV (Organization Validation)`,`EV (Extended Validation)`],
+ r:[`Перевіряється лише володіння доменом`,`Максимальна перевірка юридичної особи`,`Перевіряється домен і реальне існування організації`],a:[0,2,1],e:`Від DV до EV перевірка стає дедалі суворішою.`},
+{t:'order',p:1,q:`Розташуйте типи сертифікатів від найпростішої до найсуворішої перевірки.`,o:[`DV`,`OV`,`EV`],perm:[2,0,1],e:`DV перевіряє тільки домен, OV додає організацію, EV — повну перевірку юридичної особи.`},
+{t:'match',p:1,q:`Зіставте загрозу з основним способом захисту.`,l:[`Man-in-the-Middle`,`Фішинг`,`XSS`,`SQL-ін’єкція`],
+ r:[`Перевірка домену та сертифіката`,`Параметризовані запити та валідація на сервері`,`Екранування символів &lt; та &gt;`,`HTTPS (шифрування трафіку)`],a:[3,0,2,1],e:`Кожна загроза має свій спосіб захисту, а HTTPS закриває перехоплення трафіку.`},
+{t:'multi',p:1,q:`Які ознаки вказують, що сторінці небезпечно довіряти пароль?`,
+ o:[`Браузер показує «Не захищено»`,`Адреса починається з https://, сертифікат видав довірений ЦС`,`Домен відрізняється від справжнього однією літерою`,`Сертифікат виданий на інший домен`,`Сайт відкривається швидко`],a:[0,2,3],
+ e:`Швидкість не пов’язана з безпекою, а https:// із довіреним ЦС — навпаки, добра ознака.`},
+{t:'text',p:1,q:`Яка абревіатура (3 літери) в атаки, коли в коментар або форму вставляють шкідливий JavaScript-код?`,a:[`xss`,`хss`],e:`XSS (Cross-Site Scripting). Захист — серверна перевірка й екранування символів.`}
+];
+
+const G={tr:{l:T,sc:[],el:'#tr-list'},ts:{l:Q,sc:[],el:'#ts-list'}};
+
+function qHTML(d,i,pre){
+ let b='';
+ if(d.t=='single'||d.t=='tf')b=d.o.map((o,k)=>`<label class="opt"><input type="radio" name="${pre}${i}" value="${k}"><span>${o}</span></label>`).join('');
+ else if(d.t=='multi')b=d.o.map((o,k)=>`<label class="opt"><input type="checkbox" value="${k}"><span>${o}</span></label>`).join('');
+ else if(d.t=='match')b=d.l.map((l,k)=>`<div class="mrow"><span>${l}</span><select aria-label="Відповідь до пункту ${k+1}"><option value="-1">Оберіть…</option>${d.r.map((r,j)=>`<option value="${j}">${r}</option>`).join('')}</select></div>`).join('');
+ else if(d.t=='order')b=`<ol class="ord">${d.perm.map(k=>`<li data-i="${k}"><span>${d.o[k]}</span><span class="mv"><button type="button" data-mv="-1" aria-label="Вище">▲</button><button type="button" data-mv="1" aria-label="Нижче">▼</button></span></li>`).join('')}</ol>`;
+ else b=`<input class="txt" type="text" autocomplete="off" aria-label="Ваша відповідь" placeholder="Ваша відповідь">`;
+ return `<article class="q" id="${pre}${i}" data-pre="${pre}" data-i="${i}"><div class="qh"><h3>Завдання ${i+1}</h3><span class="pt">${fmt(d.p)} ${d.p==1?'бал':'бала'}</span></div><p class="qt">${d.q}</p>${b}<div class="act"><button class="btn" type="button" data-chk>Перевірити</button></div><div class="fb" role="status"></div></article>`;
+}
+
+function build(){
+ for(const k in G){const g=G[k];g.sc=g.l.map(()=>null);$(g.el).innerHTML=g.l.map((d,i)=>qHTML(d,i,k)).join('')}
+ upd();
+}
+
+function check(q){
+ const g=G[q.dataset.pre],i=+q.dataset.i,d=g.l[i],fb=q.querySelector('.fb');
+ const need=m=>{fb.className='fb warn';fb.textContent=m};
+ let f=0,ans='';
+ const marks=(sel)=>q.querySelectorAll('.opt').forEach((l,k)=>{const inp=l.firstChild;if(sel(k))l.classList.add('ok');else if(inp.checked)l.classList.add('bad')});
+ if(d.t=='single'||d.t=='tf'){
+  const s=q.querySelector('input:checked');if(!s)return need('Оберіть відповідь.');
+  f=+s.value==d.a?1:0;ans=d.o[d.a];marks(k=>k==d.a);
+ }else if(d.t=='multi'){
+  const c=[...q.querySelectorAll('input')].map(x=>x.checked);
+  if(!c.includes(true))return need('Оберіть хоча б одну відповідь.');
+  const hit=c.filter((v,k)=>v&&d.a.includes(k)).length,wr=c.filter((v,k)=>v&&!d.a.includes(k)).length;
+  f=Math.max(0,(hit-wr)/d.a.length);ans=d.a.map(k=>d.o[k]).join('; ');marks(k=>d.a.includes(k));
+ }else if(d.t=='match'){
+  const s=[...q.querySelectorAll('select')];if(s.every(x=>x.value=='-1'))return need('Оберіть відповіді зі списків.');
+  let n=0;
+  s.forEach((x,k)=>{const ok=+x.value==d.a[k];n+=ok;const r=x.closest('.mrow');r.classList.add(ok?'ok':'bad');if(!ok)r.insertAdjacentHTML('beforeend',`<em class="corr">Правильно: ${d.r[d.a[k]]}</em>`)});
+  f=n/s.length;
+ }else if(d.t=='order'){
+  const s=[...q.querySelectorAll('li')].map(x=>+x.dataset.i);
+  f=s.every((v,k)=>v==k)?1:0;ans=d.o.join(' → ');
+ }else{
+  const v=q.querySelector('.txt').value.trim().toLowerCase();if(!v)return need('Введіть відповідь.');
+  f=d.a.includes(v)?1:0;ans=d.a[0];
+ }
+ q.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);
+ q.classList.add('done');g.sc[i]=f*d.p;
+ fb.className='fb '+(f==1?'ok':f>0?'part':'bad');
+ fb.innerHTML=`<b>${f==1?'Правильно!':f>0?'Частково: '+fmt(f*d.p)+' з '+fmt(d.p)+'.':'Неправильно.'}</b> ${d.e}`+(f<1&&ans?`<br>Правильна відповідь: ${ans}`:'');
+ upd();
+}
+
+function upd(){
+ $('#bt').textContent=fmt(sum(G.tr.sc))+'/4';
+ $('#bq').textContent=fmt(sum(G.ts.sc))+'/8';
+ if(!$('#gr').hidden)grade();
+}
+
+function grade(){
+ const a=sum(G.tr.sc),b=sum(G.ts.sc),t=a+b,all=[...G.tr.sc,...G.ts.sc],n=all.filter(x=>x!==null).length,r=Math.round(t+1e-9);
+ const lv=n==0?`Виконайте завдання тренажера й тесту, щоб побачити оцінку.`:r>=10?`Високий рівень: ви впевнено орієнтуєтеся в темі безпеки веб-ресурсів.`:r>=7?`Достатній рівень: повторіть теми, у яких були помилки.`:r>=4?`Середній рівень: поверніться до теорії й пройдіть тренажер ще раз.`:`Початковий рівень: уважно перечитайте теорію та спробуйте знову.`;
+ const chip=(p,s)=>s.map((x,i)=>`<li>${p}${i+1}: ${x===null?'—':fmt(x)}</li>`).join('');
+ $('#gr-body').innerHTML=`<div class="grade"><div><div class="big" aria-label="Оцінка">${r}</div><div class="sub" style="margin:4px 0 0">з 12 балів</div></div>
+ <div style="flex:1;min-width:240px"><p style="margin:0 0 12px"><b>Сума: ${fmt(t)} з 12.</b> ${lv}</p>
+ <div>Тренажер: ${fmt(a)} з 4</div><div class="meter"><i style="width:${a/4*100}%"></i></div>
+ <div>Тест: ${fmt(b)} з 8</div><div class="meter"><i style="width:${b/8*100}%"></i></div></div></div>
+ ${n<14?`<div class="fb warn">Виконано завдань: ${n} з 14. Невиконані завдання зараховуються як 0 балів.</div>`:''}
+ <h3 style="margin-top:16px">Тренажер</h3><ul class="chips">${chip('Т',G.tr.sc)}</ul>
+ <h3>Тест</h3><ul class="chips">${chip('З',G.ts.sc)}</ul>
+ <p><button class="btn alt" id="rs" type="button">Пройти ще раз</button></p>`;
+ $('#rs').onclick=()=>{build();go('tr')};
+}
+
+function go(id){
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==id));
+ document.querySelectorAll('section[role=tabpanel]').forEach(s=>s.hidden=s.id!=id);
+ if(id=='gr')grade();
+ window.scrollTo({top:0});
+}
+
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-mv]');
+ if(m){const li=m.closest('li'),ol=li.parentNode,d=+m.dataset.mv;
+  if(d<0&&li.previousElementSibling)ol.insertBefore(li,li.previousElementSibling);
+  if(d>0&&li.nextElementSibling)ol.insertBefore(li.nextElementSibling,li);
+  m.focus();return}
+ const c=e.target.closest('[data-chk]');if(c){check(c.closest('.q'));return}
+ const t=e.target.closest('[data-tab]');if(t)go(t.dataset.tab);
+});
+
+let sec=false;
+$('#tg').onclick=()=>{
+ sec=!sec;
+ $('#bar').classList.toggle('sec',sec);
+ $('#sch').textContent=sec?'https://':'http://';
+ $('#lk').textContent=sec?'🔒':'⚠️';
+ $('#st').textContent=sec?'З’єднання захищене':'Не захищено';
+ $('#sn').textContent=sec?'17 03 03 00 3a 9f c4 e1 7b 02 5d a8 e6 31 0c b9 4f d2 88 1e 6a 73 c5 90 …':'login=olena&password=qwerty123';
+ $('#tg').textContent=sec?'Вимкнути HTTPS':'Увімкнути HTTPS';
+};
+
+build();
+</script>
+</body>
+</html>
